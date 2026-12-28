@@ -192,7 +192,7 @@ td strong{color:var(--text);font-weight:500;}
     <button class="tab" onclick="nav('gastos',this)">Gastos</button>
     <button class="tab" onclick="nav('gastosfijos',this)">Gastos Fijos</button>
     <button class="tab" onclick="nav('estadisticas',this)">Estadísticas</button>
-    <button class="tab" onclick="nav('objetivos',this)">Objetivos</button>
+    <button class="tab" onclick="nav('objetivos',this)">🎯 Plan 2027</button>
     <button class="tab" onclick="nav('compras',this)">🛒 Compras</button>
     <button class="tab" onclick="nav('tareas',this)">✅ Tareas</button>
     <button class="tab" onclick="nav('finanzas',this)">💳 Finanzas</button>
@@ -517,17 +517,36 @@ td strong{color:var(--text);font-weight:500;}
 
 <!-- OBJETIVOS -->
 <div id="pg-objetivos" class="pg">
-  <div class="ptitle">Objetivos</div>
-  <div class="psub">Hoja de ruta — meta ganancia neta $5.000.000/mes</div>
-  <div class="alert al-am"><span>⚡</span><span>Meta: <strong>$200.000 de ganancia por día hábil</strong> (meta ganancia neta $5M)</span></div>
-  <div class="kgrid">
-    <div class="kpi gd"><div class="kpi-l">Meta ganancia neta</div><div class="kpi-v">$5.000.000</div></div>
-    <div class="kpi rd"><div class="kpi-l">+ Fijos + Sueldo</div><div class="kpi-v">$2.145.000+</div></div>
-    <div class="kpi am"><div class="kpi-l">= Meta total/mes</div><div class="kpi-v">$7.145.000+</div></div>
-    <div class="kpi"><div class="kpi-l">Ganancia acumulada</div><div class="kpi-v" id="o-gan">$0</div></div>
+  <div class="ptitle">Plan 2027</div>
+  <div class="psub" id="pl-lema">"Lo que la mente puede concebir y creer, lo puede lograr." — Napoleon Hill</div>
+  <div id="pl-alerta"></div>
+  <div class="slabel" id="pl-mes-lbl">Meta del mes</div>
+  <div class="card" style="padding:14px 16px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span id="pl-gan">Ganancia generada: $0</span><span id="pl-pct">0%</span></div>
+    <div class="pt"><div class="pf" id="pl-bar" style="width:0%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:8px"><span id="pl-meta">Meta: $0</span><span id="pl-ritmo"></span></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px" id="pl-hito"></div>
   </div>
-  <div class="slabel">Acciones prioritarias</div>
-  <div id="obj-list"></div>
+  <div class="kgrid">
+    <div class="kpi gd"><div class="kpi-l">Sueldo del plan</div><div class="kpi-v" id="pl-sueldo">$0</div></div>
+    <div class="kpi"><div class="kpi-l">Cobrado del mes</div><div class="kpi-v" id="pl-cob">$0</div></div>
+    <div class="kpi am"><div class="kpi-l">Presupuestos esta semana</div><div class="kpi-v" id="pl-pres">0 / 5</div></div>
+    <div class="kpi"><div class="kpi-l">Ventas esta semana</div><div class="kpi-v" id="pl-ven">0 / 2</div></div>
+  </div>
+  <div class="slabel">Fondos y deudas</div>
+  <div id="pl-fondos"></div>
+  <div class="slabel">Hitos del año</div>
+  <div class="card" style="padding:6px 16px" id="pl-hitos"></div>
+  <div class="slabel">Metas por mes</div>
+  <div class="card" style="padding:6px 16px" id="pl-meses"></div>
+  <div class="slabel">Corto, mediano y largo plazo</div>
+  <div id="pl-plazos"></div>
+  <div class="slabel">Ideas y proyectos nuevos</div>
+  <div class="card" style="padding:10px 16px">
+    <div id="pl-ideas"></div>
+    <div style="display:flex;gap:6px;margin-top:8px"><input id="pl-idea-in" class="fi" placeholder="Anotá una idea nueva..." style="flex:1"><button class="btn bp" onclick="plAddIdea()">Sumar</button></div>
+    <div style="font-size:10px;color:var(--text3);margin-top:6px">Gov las revisa con el filtro de las 5 preguntas en el resumen del mes.</div>
+  </div>
 </div>
 
 <!-- PLANTILLAS -->
@@ -695,7 +714,7 @@ td strong{color:var(--text);font-weight:500;}
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
       <button class="bnav-item" onclick="navMasItem('estadisticas',this)" style="padding:10px 4px;background:var(--bg3);border-radius:10px;width:100%"><span class="bnav-icon">📈</span>Stats</button>
       <button class="bnav-item" onclick="navMasItem('gastosfijos',this)" style="padding:10px 4px;background:var(--bg3);border-radius:10px;width:100%"><span class="bnav-icon">📌</span>Fijos</button>
-      <button class="bnav-item" onclick="navMasItem('objetivos',this)" style="padding:10px 4px;background:var(--bg3);border-radius:10px;width:100%"><span class="bnav-icon">🎯</span>Objetivos</button>
+      <button class="bnav-item" onclick="navMasItem('objetivos',this)" style="padding:10px 4px;background:var(--bg3);border-radius:10px;width:100%"><span class="bnav-icon">🎯</span>Plan 2027</button>
       <button class="bnav-item" onclick="navMasItem('presupuestos',this)" style="padding:10px 4px;background:var(--bg3);border-radius:10px;width:100%"><span class="bnav-icon">📝</span>Presup.</button>
       <button class="bnav-item" onclick="navMasItem('gastos',this)" style="padding:10px 4px;background:var(--bg3);border-radius:10px;width:100%"><span class="bnav-icon">🧾</span>Gastos</button>
       <button class="bnav-item" onclick="navMasItem('tareas',this)" style="padding:10px 4px;background:var(--bg3);border-radius:10px;width:100%"><span class="bnav-icon">✅</span>Tareas</button>
@@ -866,7 +885,7 @@ async function driveUploadJSON(name, obj){
 // --- Respaldo para Gov ---
 const GOV_COLS = ['trabajos','cobros','gastos','gastosFijos','presupuestos','compromisos','pagosFin','compras','tareas'];
 async function govRespaldo(){
-  const data = {generado_en: new Date().toISOString(), negocio:'Plumanegra', config:{deudaBancaria, sueldoMensual}};
+  const data = {generado_en: new Date().toISOString(), negocio:'Plumanegra', config:{deudaBancaria, sueldoMensual}, plan2027: plan};
   data.trabajos=trabajos; data.cobros=cobros; data.gastos=gastos; data.gastosFijos=gastosFijos; data.presupuestos=presupuestos;
   data.compromisos=compromisos; data.pagosFin=pagosFin; data.compras=compras; data.tareas=tareas;
   await driveUploadJSON('plumanegra_backup_gov.json', data);
@@ -1080,6 +1099,7 @@ async function initFirebase(){
     deudaBancaria = cfg.data().deudaBancaria || 2000000;
     sueldoMensual = cfg.data().sueldoMensual || 0;
   }
+  try{ const pc = await getDoc(doc(db,'config','plan2027')); if(pc.exists()) planMerge(pc.data()); }catch(e){ console.error(e); }
 
   setSyncStatus('ok');
   renderAll();
@@ -1094,7 +1114,8 @@ async function initFirebase(){
   onSnapshot(collection(db,'compromisos'), snap=>{ compromisos=snap.docs.map(d=>({...d.data(),id:d.id})); renderFinanzas(); });
   onSnapshot(collection(db,'pagosFin'), snap=>{ pagosFin=snap.docs.map(d=>({...d.data(),id:d.id})); renderFinanzas(); });
   onSnapshot(collection(db,'compras'), snap=>{ compras=snap.docs.map(d=>({...d.data(),id:d.id})); renderCompras(); renderDash(); });
-  onSnapshot(collection(db,'tareas'), snap=>{ tareas=snap.docs.map(d=>({...d.data(),id:d.id})); renderTareas(); renderDash(); });
+  onSnapshot(collection(db,'tareas'), snap=>{ tareas=snap.docs.map(d=>({...d.data(),id:d.id})); renderTareas(); renderDash(); renderObjetivos(); });
+  onSnapshot(doc(db,'config','plan2027'), d=>{ if(d.exists()){ planMerge(d.data()); renderObjetivos(); renderDash(); } });
 }
 
 function hideSplash(){ setTimeout(()=>document.getElementById('splash').classList.add('hide'),500); }
@@ -1482,7 +1503,7 @@ function renderStats(){
 // DASHBOARD
 // ===================================
 function renderDash(){
-  const m=mes(),META=5000000,hoy=new Date(),dh=hoy.getDate();
+  const m=mes(),META=metaDelMes(m),hoy=new Date(),dh=hoy.getDate();
   const tmx=trabajos.filter(t=>t.fecha?.startsWith(m));
   const ganM=tmx.reduce((a,t)=>a+t.ganancia,0),facM=tmx.reduce((a,t)=>a+t.precio,0);
   const mesCobs=cobros.filter(c=>c.fecha?.startsWith(m));
@@ -1496,7 +1517,7 @@ function renderDash(){
   // Sueldo variable fórmula
   const FIJOS_TOTALES = compromisos.reduce((a,c)=>a+c.monto,0) + gastosFijos.reduce((a,g)=>a+g.monto,0);
   const disponible = ganM - FIJOS_TOTALES;
-  const PISO_SUELDO = 600000, TECHO_SUELDO = 2000000;
+  const PISO_SUELDO = 600000, TECHO_SUELDO = sueldoPlan(m) || 2000000;
   let sueldoCalc, sueldoLabel;
   if(disponible <= 0){
     sueldoCalc = PISO_SUELDO;
@@ -1513,7 +1534,7 @@ function renderDash(){
   const diario=dh>0?Math.round(ganM/dh):0,dr=25-dh,nec=dr>0?Math.round((META-ganM)/dr):0;
   document.getElementById('d-dia').textContent=fmt(diario);document.getElementById('d-nec').textContent=nec>0?fmt(nec):'✓ Meta!';
   // Día del padre
-  const padre=new Date('2026-06-21'),hoyD=new Date();padre.setHours(0,0,0,0);hoyD.setHours(0,0,0,0);
+  const padre=new Date('2027-06-20'),hoyD=new Date();padre.setHours(0,0,0,0);hoyD.setHours(0,0,0,0);
   document.getElementById('dias-padre').textContent=Math.max(0,Math.round((padre-hoyD)/86400000));
   // Activos
   const act=trabajos.filter(t=>['confirmado','en_produccion','terminado'].includes(t.estado));
@@ -1532,23 +1553,83 @@ function renderDash(){
 // ===================================
 // OBJETIVOS
 // ===================================
-function renderObjetivos(){
-  const OBJS=[
-    {n:1,title:'Sistematizar costeo de tercerización',desc:'Planilla estándar por tipo de trabajo.',badge:'Urgente',bc:'bx-rd'},
-    {n:2,title:'Activar regalos empresariales + Día del Padre',desc:'Cubiertos + tablas grabadas con láser. 26 días.',badge:'Esta semana',bc:'bx-rd'},
-    {n:3,title:'Protocolo de conversión de presupuestos',desc:'Video antes del precio + seguimiento 48hs.',badge:'1-3 meses',bc:'bx-am'},
-    {n:4,title:'Ampliar red de terceros a 5',desc:'CNC/torno + logística regional.',badge:'3-6 meses',bc:'bx-bl'},
-    {n:5,title:'Canal de arquitectos y diseñadores',desc:'Estudios Río Cuarto y Córdoba.',badge:'6-12 meses',bc:'bx-bl'},
-  ];
-  document.getElementById('obj-list').innerHTML=OBJS.map(o=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--rlg);padding:14px 16px;margin-bottom:8px">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div style="font-size:13px;font-weight:500">${o.n}. ${o.title}</div><span class="bx ${o.bc}" style="flex-shrink:0;margin-left:8px">${o.badge}</span></div>
-    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">${o.desc}</div>
-    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:4px"><span>Progreso</span><span id="op${o.n}">0%</span></div>
-    <div class="pt"><div class="pf" id="ob${o.n}" style="width:0%"></div></div>
-    <input type="range" min="0" max="100" value="0" style="width:100%;margin-top:6px;accent-color:var(--gold)" oninput="updObj(${o.n},this.value)">
-  </div>`).join('');
+// Plan 2027: valores por defecto. Gov puede actualizarlos con la bandeja (config/plan2027).
+const PLAN_DEF={
+  lema:'"Lo que la mente puede concebir y creer, lo puede lograr." — Napoleon Hill',
+  metas:{'2027-01':4000000,'2027-02':4500000,'2027-03':5000000,'2027-04':5000000,'2027-05':5000000,'2027-06':5000000,'2027-07':5000000,'2027-08':5000000,'2027-09':6000000,'2027-10':6000000,'2027-11':6000000,'2027-12':6500000},
+  hitosMes:{'2027-01':'Acuerdo con Margaria · fondo del viaje $1M · catálogo de diseño','2027-02':'Fondo del viaje $2M · primera restauración publicada','2027-03':'Viaje pagado de contado · primer mes de $5M','2027-04':'Arranca el fondo de reserva','2027-05':'Campaña Día del Padre','2027-06':'Margaria en cero','2027-07':'Fondo de reserva $2,5M','2027-08':'BNA de Juan en cero · decisión CNC','2027-09':'Sueldo $4M (si se cumplió)','2027-10':'Cerrar regalos de empresa antes del 30/10','2027-11':'Temporada de regalos','2027-12':'Fondo de reserva $7M · plan 2028'},
+  sueldo:{'2027-01':3000000,'2027-09':4000000},
+  fondos:[{id:'viaje',n:'Fondo viaje marzo',meta:3000000,ahorro:0},{id:'reserva',n:'Fondo de reserva',meta:7000000,ahorro:0},{id:'herr',n:'Herramientas',meta:2250000,ahorro:0}],
+  deudas:[{id:'margaria',n:'Margaria (Tua)',inicial:2900000,saldo:2900000,meta:'Cero en junio'}],
+  plazos:{corto:['$5M de ganancia generada en marzo','Sueldo $3M por mes','Propuesta de pago a Margaria','Viaje de marzo pagado de contado','1 mueble de diseño a otra provincia y 2 restauraciones por mes','3 reels de proceso por semana'],mediano:['$5M por mes de abril a agosto','Margaria en cero (junio) y BNA Juan en cero (agosto)','Fondo de reserva $3,5M en agosto','Campaña Día del Padre y regalos de empresa','Decisión de la CNC en agosto'],largo:['Sueldo $4M desde septiembre','Fondo de reserva $7M (dic 2027)','Showroom más grande (2028)','CNC para piezas que pocos hacen (2028)','Marca en 3 provincias (2028) y un punto internacional (2029–30)','Ayudar a los padres · 2 viajes por año de contado']},
+  ideas:[]
+};
+let plan=JSON.parse(JSON.stringify(PLAN_DEF));
+function planMerge(d){ plan=Object.assign(JSON.parse(JSON.stringify(PLAN_DEF)),d||{}); }
+function metaDelMes(m){ return (plan.metas&&plan.metas[m])||5000000; }
+function sueldoPlan(m){ let v=0; Object.keys(plan.sueldo||{}).sort().forEach(k=>{ if(k<=m) v=plan.sueldo[k]; }); return v; }
+async function planGuardar(){ await fbSet('config','plan2027',plan); }
+function lunesDeEstaSemana(){ const d=new Date(); const dia=(d.getDay()+6)%7; d.setDate(d.getDate()-dia); return d.toISOString().split('T')[0]; }
+function planEstado(){
+  const m=mes(), hoy=new Date(), dh=hoy.getDate(), dm=new Date(hoy.getFullYear(),hoy.getMonth()+1,0).getDate();
+  const ganM=trabajos.filter(t=>t.fecha?.startsWith(m)).reduce((a,t)=>a+(t.ganancia||0),0);
+  const meta=metaDelMes(m), pct=meta?Math.round(ganM/meta*100):0, esperado=Math.round(dh/dm*100);
+  let nivel='ok';
+  if(dh>=15 && pct<40) nivel='rescate'; else if(dh>=15 && pct<70) nivel='empujar'; else if(pct>=100) nivel='meta';
+  return {m,ganM,meta,pct,esperado,dh,dm,nivel};
 }
-window.updObj=function(n,v){document.getElementById('op'+n).textContent=v+'%';document.getElementById('ob'+n).style.width=v+'%';};
+function renderObjetivos(){
+  if(!document.getElementById('pl-bar')) return;
+  const e=planEstado(), m=e.m;
+  const nom=new Date(m+'-02').toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+  document.getElementById('pl-lema').textContent=plan.lema||PLAN_DEF.lema;
+  document.getElementById('pl-mes-lbl').textContent='Meta de '+nom;
+  document.getElementById('pl-gan').textContent='Ganancia generada: '+fmt(e.ganM);
+  document.getElementById('pl-pct').textContent=e.pct+'%';
+  const bar=document.getElementById('pl-bar'); bar.style.width=Math.min(100,e.pct)+'%'; bar.className='pf'+(e.pct>=100?' gr':e.nivel==='rescate'?' rd':'');
+  document.getElementById('pl-meta').textContent='Meta: '+fmt(e.meta);
+  const falta=Math.max(0,e.meta-e.ganM), dr=Math.max(1,e.dm-e.dh);
+  document.getElementById('pl-ritmo').textContent=falta>0?('Faltan '+fmt(falta)+' · '+fmt(Math.round(falta/dr))+'/día'):'¡Meta cumplida! 🎉';
+  document.getElementById('pl-hito').textContent=(plan.hitosMes&&plan.hitosMes[m])?('Hito del mes: '+plan.hitosMes[m]):'';
+  const al={rescate:['rd','🚨','<strong>Plan rescate:</strong> pasó la mitad del mes y vas por debajo del 40%. Esta semana: mensaje a 30 clientes anteriores, oferta de sets y tablas en stock, restauraciones exprés y seguimiento de cada presupuesto abierto.'],empujar:['am','⚡','Vas entre el 40% y el 70% de la meta con medio mes cumplido: empujá los presupuestos abiertos y publicá un trabajo terminado.'],meta:['gr','🎉','¡Meta del mes cumplida! Lo extra va primero a Margaria y después al fondo de reserva.'],ok:['bl','🪶',e.pct>=e.esperado?'Vas al ritmo de la meta o por encima. ¡Seguí así!':'Vas un poco por debajo del ritmo esperado ('+e.esperado+'% del mes). Todavía hay tiempo: priorizá cerrar ventas.']}[e.nivel];
+  document.getElementById('pl-alerta').innerHTML=`<div class="alert al-${al[0]}"><span>${al[1]}</span><span>${al[2]}</span></div>`;
+  document.getElementById('pl-sueldo').textContent=fmt(sueldoPlan(m)||sueldoMensual);
+  document.getElementById('pl-cob').textContent=fmt(cobros.filter(c=>c.fecha?.startsWith(m)).reduce((a,c)=>a+(c.monto||0),0));
+  const lun=lunesDeEstaSemana();
+  const nPres=presupuestos.filter(p=>(p.fecha||'')>=lun).length;
+  const nVen=trabajos.filter(t=>(t.fecha||'')>=lun && t.estado!=='presupuestado').length;
+  document.getElementById('pl-pres').textContent=nPres+' / 5';
+  document.getElementById('pl-ven').textContent=nVen+' / 2';
+  const fila=(n,val,meta,extra,id,tipo)=>{const p=meta?Math.min(100,Math.round(val/meta*100)):0;return `<div class="card" style="padding:12px 16px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><strong>${n}</strong><span>${fmt(val)}${meta?' / '+fmt(meta):''}</span></div>
+    <div class="pt"><div class="pf${p>=100?' gr':''}" style="width:${p}%"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:10px;color:var(--text3)"><span>${extra}</span>
+    <button class="btn" style="font-size:10px;padding:3px 8px" onclick="plEditar('${tipo}','${id}')">Actualizar</button></div></div>`;};
+  document.getElementById('pl-fondos').innerHTML=(plan.fondos||[]).map(f=>fila(f.n,f.ahorro||0,f.meta,'Ahorrado',f.id,'fondo')).join('')+(plan.deudas||[]).map(d=>fila(d.n+' · saldo',d.saldo||0,0,'Pagado '+fmt((d.inicial||0)-(d.saldo||0))+' · '+(d.meta||''),d.id,'deuda')).join('');
+  const hitos=tareas.filter(t=>t.cat==='plan').sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+  const hoyS=today();
+  document.getElementById('pl-hitos').innerHTML=hitos.length?hitos.map(t=>{const venc=!t.completada&&t.fecha<hoyS;return `<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px">
+    <input type="checkbox" ${t.completada?'checked':''} onchange="plHito('${t.id}',this.checked)" style="accent-color:var(--gold)">
+    <span style="flex:1;${t.completada?'text-decoration:line-through;color:var(--text3)':''}">${(t.texto||'').replace('PLAN 2027 · ','')}</span>
+    <span style="font-size:10px;color:${venc?'#c47a7a':'var(--text3)'}">${(t.fecha||'').split('-').reverse().slice(0,2).join('/')}${venc?' ⚠️':''}</span></div>`;}).join(''):'<div style="padding:10px 0;font-size:12px;color:var(--text3)">Aplicá la propuesta de Gov con los hitos del plan.</div>';
+  document.getElementById('pl-meses').innerHTML=Object.keys(plan.metas||{}).sort().map(k=>{const g=trabajos.filter(t=>t.fecha?.startsWith(k)).reduce((a,t)=>a+(t.ganancia||0),0);const mt=plan.metas[k];const pasado=k<m, act=k===m;const ok=g>=mt;
+    const n=new Date(k+'-02').toLocaleDateString('es-AR',{month:'short'});
+    return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;${act?'font-weight:600':''}"><span style="text-transform:capitalize">${n}${act?' ◀':''}</span><span style="color:var(--text3)">${fmtK(mt)}</span><span style="min-width:90px;text-align:right;color:${pasado||act?(ok?'#7ab87a':(pasado?'#c47a7a':'var(--text)')):'var(--text3)'}">${pasado||act?fmtK(g)+(ok?' ✓':''):'—'}</span></div>`;}).join('');
+  const P=plan.plazos||{}; const blk=(t,arr,bc)=>`<div class="card" style="padding:12px 16px"><div style="margin-bottom:6px"><span class="bx ${bc}">${t}</span></div>${(arr||[]).map(x=>`<div style="font-size:12px;padding:3px 0">• ${x}</div>`).join('')}</div>`;
+  document.getElementById('pl-plazos').innerHTML=blk('Corto · ene–mar',P.corto,'bx-rd')+blk('Mediano · abr–ago',P.mediano,'bx-am')+blk('Largo · sep 2027 → 2030',P.largo,'bx-bl');
+  document.getElementById('pl-ideas').innerHTML=(plan.ideas||[]).length?plan.ideas.map((x,i)=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--border)"><span>💡 ${x.t} <span style="color:var(--text3);font-size:10px">${x.f||''}</span></span><span style="cursor:pointer;color:var(--text3)" onclick="plDelIdea(${i})">✕</span></div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Todavía no hay ideas anotadas.</div>';
+}
+window.plEditar=async function(tipo,id){
+  const arr=tipo==='fondo'?plan.fondos:plan.deudas; const it=arr.find(x=>x.id===id); if(!it) return;
+  const actual=tipo==='fondo'?it.ahorro:it.saldo;
+  const v=prompt((tipo==='fondo'?'¿Cuánto hay ahorrado en ':'¿Cuál es el saldo actual de ')+it.n+'?',actual||0);
+  if(v===null) return; const n=parseInt(String(v).replace(/\D/g,''))||0;
+  if(tipo==='fondo') it.ahorro=n; else it.saldo=n;
+  await planGuardar(); renderObjetivos();
+};
+window.plHito=async function(id,val){ const t=tareas.find(x=>x.id===id); if(!t) return; t.completada=val; t.done=val; await fbSet('tareas',id,{...t}); renderObjetivos(); };
+window.plAddIdea=async function(){ const i=document.getElementById('pl-idea-in'); const t=(i.value||'').trim(); if(!t) return; plan.ideas=(plan.ideas||[]).concat([{t,f:today()}]); i.value=''; await planGuardar(); renderObjetivos(); };
+window.plDelIdea=async function(k){ plan.ideas.splice(k,1); await planGuardar(); renderObjetivos(); };
 
 // ===================================
 // PLANTILLAS
@@ -1778,6 +1859,9 @@ function renderAlertasGlobales(){
       alertas.push({tipo:'info', msg:`💳 ${c.nombre}: pendiente de pago — ${fmt(c.monto)}`});
     }
   });
+
+  // Plan 2027: chequeo de mitad de mes
+  try{ const pe=planEstado(); if(pe.nivel==='rescate') alertas.push({tipo:'danger', msg:`🎯 Plan 2027: vas ${pe.pct}% de la meta del mes (${fmt(pe.meta)}). Activá el plan rescate.`}); else if(pe.nivel==='empujar') alertas.push({tipo:'warning', msg:`🎯 Plan 2027: vas ${pe.pct}% de la meta del mes. Empujá los presupuestos abiertos.`}); }catch(e){}
 
   // Tareas vencidas
   const tareasVenc = tareas.filter(t=>!t.completada && t.fecha < hoy);
