@@ -940,7 +940,8 @@ window.govAplicar = async function(id){
   const p = govProps.find(x=>x.id===id); if(!p) return;
   const ops = Array.isArray(p.ops)?p.ops:[];
   for(const op of ops){
-    if(!GOV_COLS.includes(op.col) || !op.docId){ toast('Propuesta inválida'); return; }
+    const cfgOk = op.col==='config' && ['main','plan2027'].includes(op.docId);
+    if((!GOV_COLS.includes(op.col) && !cfgOk) || !op.docId){ toast('Propuesta inválida'); return; }
   }
   for(const op of ops){
     if(op.accion==='del') await fbDel(op.col, op.docId);
@@ -988,6 +989,7 @@ const MNAMES={'01':'Ene','02':'Feb','03':'Mar','04':'Abr','05':'May','06':'Jun',
 const fmt=n=>'$'+Math.round(n||0).toLocaleString('es-AR');
 const fmtK=n=>n>=1000000?'$'+(n/1000000).toFixed(1)+'M':n>=1000?'$'+(n/1000).toFixed(0)+'K':'$'+Math.round(n);
 const today=()=>new Date().toISOString().split('T')[0];
+const compActivo=(c,m)=>!(c.activo===false || (c.desde && m<c.desde) || (c.hasta && m>c.hasta));
 const mes=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
 const dSince=s=>s?Math.floor((new Date()-new Date(s))/86400000):0;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -1515,7 +1517,7 @@ function renderDash(){
   document.getElementById('d-cob').textContent=fmt(cobM);document.getElementById('d-ncob').textContent=mesCobs.length+' cobros';
   document.getElementById('d-neto').textContent=fmt(ganM-gasVar-gasFij);
   // Sueldo variable fórmula
-  const FIJOS_TOTALES = compromisos.reduce((a,c)=>a+c.monto,0) + gastosFijos.reduce((a,g)=>a+g.monto,0);
+  const FIJOS_TOTALES = compromisos.filter(c=>compActivo(c,mes())).reduce((a,c)=>a+c.monto,0) + gastosFijos.reduce((a,g)=>a+g.monto,0);
   const disponible = ganM - FIJOS_TOTALES;
   const PISO_SUELDO = 600000, TECHO_SUELDO = sueldoPlan(m) || 2000000;
   let sueldoCalc, sueldoLabel;
@@ -1844,6 +1846,7 @@ function renderAlertasGlobales(){
   const pagosM = pagosFin.filter(p=>p.mes===m);
   compromisos.forEach(c=>{
     const pagado = pagosM.find(p=>p.compromisoId===c.id);
+    if(c.activo===false || (c.desde && m < c.desde) || (c.hasta && m > c.hasta)) return;
     if(!pagado && c.vencimiento){
       const d = diasHastaFecha(`${hoy.substring(0,8)}${String(c.vencimiento).padStart(2,'0')}`);
       // Si el día ya pasó este mes, calculamos diferente
@@ -2112,7 +2115,7 @@ window.desmarcarPagado = async function(pagoId){
 
 function renderFinanzas(){
   const m = mes();
-  const totalCompromisos = compromisos.reduce((a,c)=>a+c.monto,0);
+  const totalCompromisos = compromisos.filter(c=>compActivo(c,mes())).reduce((a,c)=>a+c.monto,0);
   const pagosEsteMes = pagosFin.filter(p=>p.mes===m);
   const totalPagado = pagosEsteMes.reduce((a,p)=>a+p.monto,0);
   const totalPendiente = totalCompromisos - totalPagado;
@@ -2328,7 +2331,7 @@ window.exportarResumen = function() {
 
   // Finanzas personales
   const pagosDelMes = pagosFin.filter(p=>p.mes===m);
-  const totalComp = compromisos.reduce((a,c)=>a+c.monto,0);
+  const totalComp = compromisos.filter(c=>compActivo(c,mes())).reduce((a,c)=>a+c.monto,0);
   const totalPagFin = pagosDelMes.reduce((a,p)=>a+p.monto,0);
   txt += '💳 COMPROMISOS FINANCIEROS\n';
   txt += '---------------------------------\n';
