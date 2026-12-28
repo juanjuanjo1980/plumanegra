@@ -1,4 +1,4 @@
-const CACHE = 'plumanegra-v23';
+const CACHE = 'plumanegra-v24';
 const ASSETS = ['/plumanegra/', '/plumanegra/index.html', '/plumanegra/manifest.json'];
 
 self.addEventListener('install', e => {

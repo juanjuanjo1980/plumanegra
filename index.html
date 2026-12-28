@@ -541,6 +541,14 @@ td strong{color:var(--text);font-weight:500;}
   <div class="card" style="padding:6px 16px" id="pl-meses"></div>
   <div class="slabel">Corto, mediano y largo plazo</div>
   <div id="pl-plazos"></div>
+  <div class="slabel">✍️ Decretos</div>
+  <div class="card" style="padding:12px 16px">
+    <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Escribilo en pasado, como si ya hubiera pasado. Uno por renglón. Leelo a la mañana y a la noche.</div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:6px" id="dc-fecha">DECRETO</div>
+    <textarea id="dc-in" class="fi" rows="5" style="width:100%;font-size:13px" placeholder="Vendí 3 mesadas&#10;Aprobaron el presupuesto del aparador&#10;Soy feliz"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="font-size:11px;color:var(--text3)" id="dc-cont"></span><button class="btn bp" onclick="dcGuardar()">Guardar decreto</button></div>
+    <div id="dc-lista" style="margin-top:10px"></div>
+  </div>
   <div class="slabel">Ideas y proyectos nuevos</div>
   <div class="card" style="padding:10px 16px">
     <div id="pl-ideas"></div>
@@ -1564,7 +1572,8 @@ const PLAN_DEF={
   fondos:[{id:'viaje',n:'Fondo viaje marzo',meta:3000000,ahorro:0},{id:'reserva',n:'Fondo de reserva',meta:7000000,ahorro:0},{id:'herr',n:'Herramientas',meta:2250000,ahorro:0}],
   deudas:[{id:'margaria',n:'Margaria (Tua)',inicial:2900000,saldo:2900000,meta:'Cero en junio'}],
   plazos:{corto:['$5M de ganancia generada en marzo','Sueldo $3M por mes','Propuesta de pago a Margaria','Viaje de marzo pagado de contado','1 mueble de diseño a otra provincia y 2 restauraciones por mes','3 reels de proceso por semana'],mediano:['$5M por mes de abril a agosto','Margaria en cero (junio) y BNA Juan en cero (agosto)','Fondo de reserva $3,5M en agosto','Campaña Día del Padre y regalos de empresa','Decisión de la CNC en agosto'],largo:['Sueldo $4M desde septiembre','Fondo de reserva $7M (dic 2027)','Showroom más grande (2028)','CNC para piezas que pocos hacen (2028)','Marca en 3 provincias (2028) y un punto internacional (2029–30)','Ayudar a los padres · 2 viajes por año de contado']},
-  ideas:[]
+  ideas:[],
+  decretos:{}
 };
 let plan=JSON.parse(JSON.stringify(PLAN_DEF));
 function planMerge(d){ plan=Object.assign(JSON.parse(JSON.stringify(PLAN_DEF)),d||{}); }
@@ -1619,6 +1628,7 @@ function renderObjetivos(){
     return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;${act?'font-weight:600':''}"><span style="text-transform:capitalize">${n}${act?' ◀':''}</span><span style="color:var(--text3)">${fmtK(mt)}</span><span style="min-width:90px;text-align:right;color:${pasado||act?(ok?'#7ab87a':(pasado?'#c47a7a':'var(--text)')):'var(--text3)'}">${pasado||act?fmtK(g)+(ok?' ✓':''):'—'}</span></div>`;}).join('');
   const P=plan.plazos||{}; const blk=(t,arr,bc)=>`<div class="card" style="padding:12px 16px"><div style="margin-bottom:6px"><span class="bx ${bc}">${t}</span></div>${(arr||[]).map(x=>`<div style="font-size:12px;padding:3px 0">• ${x}</div>`).join('')}</div>`;
   document.getElementById('pl-plazos').innerHTML=blk('Corto · ene–mar',P.corto,'bx-rd')+blk('Mediano · abr–ago',P.mediano,'bx-am')+blk('Largo · sep 2027 → 2030',P.largo,'bx-bl');
+  renderDecretos();
   document.getElementById('pl-ideas').innerHTML=(plan.ideas||[]).length?plan.ideas.map((x,i)=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--border)"><span>💡 ${x.t} <span style="color:var(--text3);font-size:10px">${x.f||''}</span></span><span style="cursor:pointer;color:var(--text3)" onclick="plDelIdea(${i})">✕</span></div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Todavía no hay ideas anotadas.</div>';
 }
 window.plEditar=async function(tipo,id){
@@ -1630,6 +1640,19 @@ window.plEditar=async function(tipo,id){
   await planGuardar(); renderObjetivos();
 };
 window.plHito=async function(id,val){ const t=tareas.find(x=>x.id===id); if(!t) return; t.completada=val; t.done=val; await fbSet('tareas',id,{...t}); renderObjetivos(); };
+function renderDecretos(){
+  if(!document.getElementById('dc-lista')) return;
+  const hoy=today(); const D=plan.decretos||{};
+  document.getElementById('dc-fecha').textContent='DECRETO · '+hoy.split('-').reverse().join('/');
+  const ta=document.getElementById('dc-in'); if(document.activeElement!==ta) ta.value=((D[hoy]||{}).items||[]).join('\n');
+  const m=mes(); let tot=0,ok=0;
+  Object.keys(D).filter(k=>k.startsWith(m)).forEach(k=>{const d=D[k];tot+=(d.items||[]).length;ok+=(d.ok||[]).filter(Boolean).length;});
+  document.getElementById('dc-cont').textContent=tot?('Este mes: '+ok+' de '+tot+' decretos cumplidos ✨'):'';
+  const fechas=Object.keys(D).sort().reverse().filter(k=>k!==hoy).slice(0,7);
+  document.getElementById('dc-lista').innerHTML=fechas.map(k=>{const d=D[k];return `<div style="border-top:1px solid var(--border);padding:8px 0"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:4px">DECRETO · ${k.split('-').reverse().join('/')}</div>${(d.items||[]).map((x,i)=>`<label style="display:flex;gap:8px;font-size:12px;padding:2px 0;align-items:center"><input type="checkbox" ${(d.ok||[])[i]?'checked':''} onchange="dcOk('${k}',${i},this.checked)" style="accent-color:var(--gold)"><span style="${(d.ok||[])[i]?'color:#7ab87a':''}">${x}${(d.ok||[])[i]?' ✓':''}</span></label>`).join('')}</div>`;}).join('');
+}
+window.dcGuardar=async function(){ const hoy=today(); const items=document.getElementById('dc-in').value.split('\n').map(x=>x.replace(/^[\s*•-]+/,'').trim()).filter(Boolean); plan.decretos=plan.decretos||{}; const prev=plan.decretos[hoy]||{}; plan.decretos[hoy]={items,ok:items.map((x,i)=>(prev.ok||[])[i]||false)}; await planGuardar(); toast('Decreto guardado ✨'); renderDecretos(); };
+window.dcOk=async function(k,i,v){ const d=plan.decretos[k]; d.ok=d.ok||[]; d.ok[i]=v; await planGuardar(); renderDecretos(); };
 window.plAddIdea=async function(){ const i=document.getElementById('pl-idea-in'); const t=(i.value||'').trim(); if(!t) return; plan.ideas=(plan.ideas||[]).concat([{t,f:today()}]); i.value=''; await planGuardar(); renderObjetivos(); };
 window.plDelIdea=async function(k){ plan.ideas.splice(k,1); await planGuardar(); renderObjetivos(); };
 
