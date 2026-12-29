@@ -544,7 +544,8 @@ td strong{color:var(--text);font-weight:500;}
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
       <button class="btn bp" onclick="rwConsulta(1)">+1 consulta</button>
       <button class="btn" onclick="rwConsulta(-1)">−1</button>
-      <span style="font-size:11px;color:var(--text3)">Sumá una cada vez que alguien pregunta (WhatsApp, Marketplace, Instagram).</span>
+      <button class="btn bp" onclick="rwPresup()">+ presupuesto enviado</button>
+      <span style="font-size:11px;color:var(--text3)">Solo el número y el monto: sin nombres ni detalle.</span>
     </div>
     <div style="font-size:12px" id="rw-proy"></div>
     <div style="font-size:12px;margin-top:6px" id="rw-rayo"></div>
@@ -1590,7 +1591,8 @@ const PLAN_DEF={
   plazos:{corto:['$5M de ganancia generada en marzo','Sueldo $3M por mes','Propuesta de pago a Margaria','Viaje de marzo pagado de contado','1 mueble de diseño a otra provincia y 2 restauraciones por mes','3 reels de proceso por semana'],mediano:['$5M por mes de abril a agosto','Margaria en cero (junio) y BNA Juan en cero (agosto)','Fondo de reserva $3,5M en agosto','Campaña Día del Padre y regalos de empresa','Decisión de la CNC en agosto'],largo:['Sueldo $4M desde septiembre','Fondo de reserva $7M (dic 2027)','Showroom más grande (2028)','CNC para piezas que pocos hacen (2028)','Marca en 3 provincias (2028) y un punto internacional (2029–30)','Ayudar a los padres · 2 viajes por año de contado']},
   ideas:[],
   decretos:{},
-  consultas:{}
+  consultas:{},
+  presup:{}
 };
 let plan=JSON.parse(JSON.stringify(PLAN_DEF));
 function planMerge(d){ plan=Object.assign(JSON.parse(JSON.stringify(PLAN_DEF)),d||{}); }
@@ -1675,18 +1677,23 @@ function renderRueda(){
   if(!document.getElementById('rw-con')) return;
   const lun=lunesDeEstaSemana(), m=mes();
   const nCon=((plan.consultas||{})[lun])||0;
-  const nPre=presupuestos.filter(p=>(p.fecha||'')>=lun).length;
+  const P=plan.presup||{};
+  const nPre=((P[lun]||{}).n)||0;
   const nVen=trabajos.filter(t=>(t.fecha||'')>=lun && t.estado!=='presupuestado').length;
-  const abiertos=presupuestos.filter(p=>p.estado==='enviado'||p.estado==='en_negociacion');
-  const pip=abiertos.reduce((a,p)=>a+(p.precio||0),0);
-  const cerM=presupuestos.filter(p=>p.estado==='cerrado'&&(p.fecha||'').startsWith(m)).length, perM=presupuestos.filter(p=>p.estado==='perdido'&&(p.fecha||'').startsWith(m)).length;
-  const conv=(cerM+perM)?Math.round(cerM/(cerM+perM)*100):null;
-  const tasa=conv!==null&&conv>0?conv/100:0.3;
+  // últimas 4 semanas
+  const d0=new Date(lun+'T12:00:00'); d0.setDate(d0.getDate()-21); const desde=d0.toISOString().split('T')[0];
+  let n4=0,m4=0; Object.keys(P).forEach(k=>{ if(k>=desde){ n4+=P[k].n||0; m4+=P[k].monto||0; } });
+  const v4=trabajos.filter(t=>(t.fecha||'')>=desde && t.estado!=='presupuestado');
+  const vm4=v4.reduce((a,t)=>a+(t.precio||0),0);
+  const pip=Math.max(0,m4-vm4);
+  const conv=n4?Math.round(v4.length/n4*100):null;
+  const tasa=conv!==null&&conv>0?Math.min(conv,100)/100:0.3;
+  const abiertos={length:Math.max(0,n4-v4.length)};
   document.getElementById('rw-con').textContent=nCon+' / 15';
   document.getElementById('rw-pre').textContent=nPre+' / 10';
   document.getElementById('rw-ven').textContent=nVen+' / 3';
   document.getElementById('rw-pip').textContent=fmt(pip);
-  document.getElementById('rw-proy').innerHTML=`<strong>Proyección:</strong> ${abiertos.length} presupuestos abiertos × ${Math.round(tasa*100)}% de cierre ≈ <strong>${fmt(Math.round(pip*tasa))}</strong> en ventas que vienen.`+(conv!==null?` · Conversión del mes: <strong>${conv}%</strong> (meta 30%)`:'');
+  document.getElementById('rw-proy').innerHTML=`<strong>Proyección:</strong> en las últimas 4 semanas mandaste ${n4} presupuestos por ${fmt(m4)} y cerraste ${v4.length} ventas. Quedan unos ${fmt(pip)} abiertos × ${Math.round(tasa*100)}% ≈ <strong>${fmt(Math.round(pip*tasa))}</strong> que pueden entrar.`+(conv!==null?` · Conversión: <strong>${Math.min(conv,100)}%</strong> (meta 30%)`:'');
   let r;
   if(pip<3000000||nCon<5) r='🎯 <strong>Rayo 1 · Atraer:</strong> pocas consultas o pocos presupuestos abiertos. Esta semana: 3 reels, Marketplace activo y mensaje a clientes anteriores.';
   else if(nPre<10) r='✍️ <strong>Rayo 2 · Convertir:</strong> hay consultas; pasalas a presupuesto el mismo día, siempre con 2 opciones.';
@@ -1694,6 +1701,7 @@ function renderRueda(){
   else r='🔁 <strong>Rayo 3 · Encantar:</strong> ¡semana vendedora! Filmá cada entrega y pedile un contacto a cada cliente.';
   document.getElementById('rw-rayo').innerHTML=r;
 }
+window.rwPresup=async function(){ const v=prompt('¿Monto del presupuesto que mandaste? (solo el número)'); if(v===null) return; const n=parseInt(String(v).replace(/\D/g,''))||0; const lun=lunesDeEstaSemana(); plan.presup=plan.presup||{}; const w=plan.presup[lun]||{n:0,monto:0}; w.n+=1; w.monto+=n; plan.presup[lun]=w; await planGuardar(); toast('Presupuesto sumado ✓'); renderRueda(); };
 window.rwConsulta=async function(d){ const lun=lunesDeEstaSemana(); plan.consultas=plan.consultas||{}; plan.consultas[lun]=Math.max(0,(plan.consultas[lun]||0)+d); await planGuardar(); renderRueda(); };
 window.plAddIdea=async function(){ const i=document.getElementById('pl-idea-in'); const t=(i.value||'').trim(); if(!t) return; plan.ideas=(plan.ideas||[]).concat([{t,f:today()}]); i.value=''; await planGuardar(); renderObjetivos(); };
 window.plDelIdea=async function(k){ plan.ideas.splice(k,1); await planGuardar(); renderObjetivos(); };
