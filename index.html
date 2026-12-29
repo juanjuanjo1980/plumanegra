@@ -533,6 +533,22 @@ td strong{color:var(--text);font-weight:500;}
     <div class="kpi am"><div class="kpi-l">Presupuestos esta semana</div><div class="kpi-v" id="pl-pres">0 / 5</div></div>
     <div class="kpi"><div class="kpi-l">Ventas esta semana</div><div class="kpi-v" id="pl-ven">0 / 2</div></div>
   </div>
+  <div class="slabel">🛞 Rueda de ventas · esta semana</div>
+  <div class="card" style="padding:12px 16px">
+    <div class="kgrid" style="margin:0 0 10px 0">
+      <div class="kpi"><div class="kpi-l">Consultas</div><div class="kpi-v" id="rw-con">0 / 15</div></div>
+      <div class="kpi am"><div class="kpi-l">Presupuestos</div><div class="kpi-v" id="rw-pre">0 / 10</div></div>
+      <div class="kpi gd"><div class="kpi-l">Ventas</div><div class="kpi-v" id="rw-ven">0 / 3</div></div>
+      <div class="kpi"><div class="kpi-l">$ en presupuestos abiertos</div><div class="kpi-v" id="rw-pip">$0</div></div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn bp" onclick="rwConsulta(1)">+1 consulta</button>
+      <button class="btn" onclick="rwConsulta(-1)">−1</button>
+      <span style="font-size:11px;color:var(--text3)">Sumá una cada vez que alguien pregunta (WhatsApp, Marketplace, Instagram).</span>
+    </div>
+    <div style="font-size:12px" id="rw-proy"></div>
+    <div style="font-size:12px;margin-top:6px" id="rw-rayo"></div>
+  </div>
   <div class="slabel">Fondos y deudas</div>
   <div id="pl-fondos"></div>
   <div class="slabel">Hitos del año</div>
@@ -1573,7 +1589,8 @@ const PLAN_DEF={
   deudas:[{id:'margaria',n:'Margaria (Tua)',inicial:2900000,saldo:2900000,meta:'Cero en junio'}],
   plazos:{corto:['$5M de ganancia generada en marzo','Sueldo $3M por mes','Propuesta de pago a Margaria','Viaje de marzo pagado de contado','1 mueble de diseño a otra provincia y 2 restauraciones por mes','3 reels de proceso por semana'],mediano:['$5M por mes de abril a agosto','Margaria en cero (junio) y BNA Juan en cero (agosto)','Fondo de reserva $3,5M en agosto','Campaña Día del Padre y regalos de empresa','Decisión de la CNC en agosto'],largo:['Sueldo $4M desde septiembre','Fondo de reserva $7M (dic 2027)','Showroom más grande (2028)','CNC para piezas que pocos hacen (2028)','Marca en 3 provincias (2028) y un punto internacional (2029–30)','Ayudar a los padres · 2 viajes por año de contado']},
   ideas:[],
-  decretos:{}
+  decretos:{},
+  consultas:{}
 };
 let plan=JSON.parse(JSON.stringify(PLAN_DEF));
 function planMerge(d){ plan=Object.assign(JSON.parse(JSON.stringify(PLAN_DEF)),d||{}); }
@@ -1629,6 +1646,7 @@ function renderObjetivos(){
   const P=plan.plazos||{}; const blk=(t,arr,bc)=>`<div class="card" style="padding:12px 16px"><div style="margin-bottom:6px"><span class="bx ${bc}">${t}</span></div>${(arr||[]).map(x=>`<div style="font-size:12px;padding:3px 0">• ${x}</div>`).join('')}</div>`;
   document.getElementById('pl-plazos').innerHTML=blk('Corto · ene–mar',P.corto,'bx-rd')+blk('Mediano · abr–ago',P.mediano,'bx-am')+blk('Largo · sep 2027 → 2030',P.largo,'bx-bl');
   renderDecretos();
+  renderRueda();
   document.getElementById('pl-ideas').innerHTML=(plan.ideas||[]).length?plan.ideas.map((x,i)=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--border)"><span>💡 ${x.t} <span style="color:var(--text3);font-size:10px">${x.f||''}</span></span><span style="cursor:pointer;color:var(--text3)" onclick="plDelIdea(${i})">✕</span></div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Todavía no hay ideas anotadas.</div>';
 }
 window.plEditar=async function(tipo,id){
@@ -1653,6 +1671,30 @@ function renderDecretos(){
 }
 window.dcGuardar=async function(){ const hoy=today(); const items=document.getElementById('dc-in').value.split('\n').map(x=>x.replace(/^[\s*•-]+/,'').trim()).filter(Boolean); plan.decretos=plan.decretos||{}; const prev=plan.decretos[hoy]||{}; plan.decretos[hoy]={items,ok:items.map((x,i)=>(prev.ok||[])[i]||false)}; await planGuardar(); toast('Decreto guardado ✨'); renderDecretos(); };
 window.dcOk=async function(k,i,v){ const d=plan.decretos[k]; d.ok=d.ok||[]; d.ok[i]=v; await planGuardar(); renderDecretos(); };
+function renderRueda(){
+  if(!document.getElementById('rw-con')) return;
+  const lun=lunesDeEstaSemana(), m=mes();
+  const nCon=((plan.consultas||{})[lun])||0;
+  const nPre=presupuestos.filter(p=>(p.fecha||'')>=lun).length;
+  const nVen=trabajos.filter(t=>(t.fecha||'')>=lun && t.estado!=='presupuestado').length;
+  const abiertos=presupuestos.filter(p=>p.estado==='enviado'||p.estado==='en_negociacion');
+  const pip=abiertos.reduce((a,p)=>a+(p.precio||0),0);
+  const cerM=presupuestos.filter(p=>p.estado==='cerrado'&&(p.fecha||'').startsWith(m)).length, perM=presupuestos.filter(p=>p.estado==='perdido'&&(p.fecha||'').startsWith(m)).length;
+  const conv=(cerM+perM)?Math.round(cerM/(cerM+perM)*100):null;
+  const tasa=conv!==null&&conv>0?conv/100:0.3;
+  document.getElementById('rw-con').textContent=nCon+' / 15';
+  document.getElementById('rw-pre').textContent=nPre+' / 10';
+  document.getElementById('rw-ven').textContent=nVen+' / 3';
+  document.getElementById('rw-pip').textContent=fmt(pip);
+  document.getElementById('rw-proy').innerHTML=`<strong>Proyección:</strong> ${abiertos.length} presupuestos abiertos × ${Math.round(tasa*100)}% de cierre ≈ <strong>${fmt(Math.round(pip*tasa))}</strong> en ventas que vienen.`+(conv!==null?` · Conversión del mes: <strong>${conv}%</strong> (meta 30%)`:'');
+  let r;
+  if(pip<3000000||nCon<5) r='🎯 <strong>Rayo 1 · Atraer:</strong> pocas consultas o pocos presupuestos abiertos. Esta semana: 3 reels, Marketplace activo y mensaje a clientes anteriores.';
+  else if(nPre<10) r='✍️ <strong>Rayo 2 · Convertir:</strong> hay consultas; pasalas a presupuesto el mismo día, siempre con 2 opciones.';
+  else if(nVen<3) r='📞 <strong>Rayo 2 · Seguimiento:</strong> hay presupuestos abiertos; seguimiento a las 48 h y a los 7 días, y cerrar con seña.';
+  else r='🔁 <strong>Rayo 3 · Encantar:</strong> ¡semana vendedora! Filmá cada entrega y pedile un contacto a cada cliente.';
+  document.getElementById('rw-rayo').innerHTML=r;
+}
+window.rwConsulta=async function(d){ const lun=lunesDeEstaSemana(); plan.consultas=plan.consultas||{}; plan.consultas[lun]=Math.max(0,(plan.consultas[lun]||0)+d); await planGuardar(); renderRueda(); };
 window.plAddIdea=async function(){ const i=document.getElementById('pl-idea-in'); const t=(i.value||'').trim(); if(!t) return; plan.ideas=(plan.ideas||[]).concat([{t,f:today()}]); i.value=''; await planGuardar(); renderObjetivos(); };
 window.plDelIdea=async function(k){ plan.ideas.splice(k,1); await planGuardar(); renderObjetivos(); };
 
